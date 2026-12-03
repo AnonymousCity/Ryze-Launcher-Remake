@@ -23,7 +23,7 @@
         android:requestLegacyExternalStorage="true"
         android:banner="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
-        android:icon="@drawable/logo2"
+        android:icon="@drawable-nodpi/ryze_logo"
         android:isGame="true"
         android:largeHeap="true"
         android:label="@string/app_name"
