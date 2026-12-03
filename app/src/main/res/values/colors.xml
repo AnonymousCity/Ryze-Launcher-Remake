@@ -13,4 +13,9 @@
     <color name="gray">#808080</color>
     <color name="wallet_highlighted_text_holo_dark">#6633b5e5</color>
     <color name="yellow">#fbc02d</color>
+
+    <!-- Tema Ryze Launcher -->
+    <color name="bg_dark">#0F0A1F</color>
+    <color name="card_bg">#1A1330</color>
+    <color name="card_stroke">#3B2E6B</color>
 </resources>
