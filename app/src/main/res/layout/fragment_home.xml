@@ -5,147 +5,248 @@
     android:background="@color/bg_dark"
     android:fillViewport="true">
 
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <TextView
-            android:layout_width="56dp" android:layout_height="56dp"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="RL"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ryze Launcher"
+                    android:textColor="#FFFFFF"
+                    android:textSize="22sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Play GTA San Andreas Multiplayer"
+                    android:textColor="#9B8FC0"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_header_settings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="⚙"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <!-- Banner -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_banner"
+            android:gravity="bottom"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tv_nickname"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="- Nickname -"
+                android:textColor="#B9A6F0"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Join the SA-MP Community!"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Play, Connect, and Have Fun"
+                android:textColor="#D0C4F5"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Tombol utama -->
+        <Button
+            android:id="@+id/btn_download_data"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_btn_install"
+            android:backgroundTint="@null"
+            android:text="INSTALL SAMP"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp" />
+
+        <!-- Status data -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
-            android:gravity="center" android:text="RL"
-            android:textColor="#FFFFFF" android:textSize="22sp"
-            android:textStyle="bold"/>
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/dot_status"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_dot_red" />
+
+                <TextView
+                    android:id="@+id/tv_data_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_data_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#B9A6F0" />
+
+            <TextView
+                android:id="@+id/tv_manual_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#7C6FA8"
+                android:textSize="11sp" />
+
+            <ProgressBar
+                android:id="@+id/pb_download"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_download_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btn_verify_data"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Verify" />
+        </LinearLayout>
+
+        <!-- Quick Menu -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Quick Menu"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp" />
+
         <LinearLayout
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginStart="12dp" android:layout_weight="1"
-            android:orientation="vertical">
-            <TextView android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <TextView
+                android:id="@+id/qm_servers"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="🖥 Servers"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/qm_favorites"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="⭐ Favorites"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/qm_settings"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="⚙ Settings"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- News -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ryze Launcher" android:textColor="#FFFFFF"
-                android:textSize="22sp"/>
-            <TextView android:layout_width="wrap_content"
+                android:text="📢 Latest News"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Play GTA San Andreas Multiplayer"
-                android:textColor="#9B8FC0" android:textSize="13sp"/>
+                android:layout_marginTop="8dp"
+                android:text="Welcome to Ryze Launcher!"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- Banner -->
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="180dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_banner"
-        android:gravity="bottom" android:orientation="vertical"
-        android:padding="20dp">
-        <TextView android:id="@+id/tv_nickname"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="- Nickname -" android:textColor="#B9A6F0"
-            android:textSize="16sp"/>
-        <TextView android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Join the SA-MP Community!"
-            android:textColor="#FFFFFF" android:textSize="22sp"/>
-        <TextView android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Play, Connect, and Have Fun"
-            android:textColor="#D0C4F5" android:textSize="14sp"/>
-    </LinearLayout>
-
-    <!-- Tombol utama (ID lama) -->
-    <Button
-        android:id="@+id/btn_download_data"
-        android:layout_width="match_parent" android:layout_height="60dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_btn_install"
-        android:backgroundTint="@null"
-        android:text="INSTALL SAMP" android:textColor="#FFFFFF"
-        android:textSize="18sp"/>
-
-    <!-- Status data (ID lama) -->
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="16dp">
-        <LinearLayout
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal">
-            <View android:id="@+id/dot_status"
-                android:layout_width="12dp" android:layout_height="12dp"
-                android:background="@drawable/bg_dot_red"/>
-            <TextView android:id="@+id/tv_data_title"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:textColor="#FFFFFF"
-                android:textSize="16sp" android:textStyle="bold"/>
-        </LinearLayout>
-        <TextView android:id="@+id/tv_data_desc"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:textColor="#B9A6F0"/>
-        <TextView android:id="@+id/tv_manual_path"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:textColor="#7C6FA8"
-            android:textSize="11sp"/>
-        <ProgressBar android:id="@+id/pb_download"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:visibility="gone"/>
-        <TextView android:id="@+id/tv_download_progress"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:visibility="gone"/>
-        <Button android:id="@+id/btn_verify_data"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Verify"/>
-    </LinearLayout>
-
-    <!-- Quick Menu -->
-    <TextView
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="20dp" android:text="Quick Menu"
-        android:textColor="#FFFFFF" android:textSize="22sp"/>
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="80dp"
-        android:layout_marginTop="10dp" android:orientation="horizontal"
-        android:weightSum="3">
-        <TextView android:id="@+id/qm_servers"
-            android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_marginEnd="8dp" android:layout_weight="1"
-            android:background="@drawable/bg_card" android:gravity="center"
-            android:text="🖥 Servers" android:textColor="#FFFFFF"/>
-        <TextView android:id="@+id/qm_favorites"
-            android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_marginEnd="8dp" android:layout_weight="1"
-            android:background="@drawable/bg_card" android:gravity="center"
-            android:text="⭐ Favorites" android:textColor="#FFFFFF"/>
-        <TextView android:id="@+id/qm_settings"
-            android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card" android:gravity="center"
-            android:text="⚙ Settings" android:textColor="#FFFFFF"/>
-    </LinearLayout>
-
-    <!-- News -->
-    <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/bg_card"
-        android:orientation="vertical" android:padding="16dp">
-        <TextView android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="📢 Latest News" android:textColor="#FFFFFF"
-            android:textSize="18sp"/>
-        <TextView android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Welcome to Ryze Launcher!"
-            android:textColor="#FFFFFF" android:textSize="16sp"/>
-    </LinearLayout>
-</LinearLayout>
 </ScrollView>
