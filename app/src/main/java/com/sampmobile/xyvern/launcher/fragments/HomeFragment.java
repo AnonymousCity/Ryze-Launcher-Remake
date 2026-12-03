@@ -37,6 +37,7 @@ public class HomeFragment extends Fragment {
     private TextView tvDataTitle;
     private TextView tvDataDesc;
     private TextView tvManualPath;
+    private TextView tvNickname;
     private ProgressBar pbDownload;
     private TextView tvDownloadProgress;
     private Button btnVerifyData;
@@ -59,6 +60,7 @@ public class HomeFragment extends Fragment {
         tvDataTitle = view.findViewById(R.id.tv_data_title);
         tvDataDesc = view.findViewById(R.id.tv_data_desc);
         tvManualPath = view.findViewById(R.id.tv_manual_path);
+        tvNickname = view.findViewById(R.id.tv_nickname);
         pbDownload = view.findViewById(R.id.pb_download);
         tvDownloadProgress = view.findViewById(R.id.tv_download_progress);
         btnVerifyData = view.findViewById(R.id.btn_verify_data);
@@ -90,12 +92,15 @@ public class HomeFragment extends Fragment {
         };
         view.findViewById(R.id.qm_servers).setOnClickListener(toPlay);
         view.findViewById(R.id.qm_favorites).setOnClickListener(toPlay);
-        view.findViewById(R.id.qm_settings).setOnClickListener(v -> {
+        View.OnClickListener toSettings = v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).changeTab(2);
             }
-        });
+        };
+        view.findViewById(R.id.qm_settings).setOnClickListener(toSettings);
+        view.findViewById(R.id.btn_header_settings).setOnClickListener(toSettings);
 
+        updateNickname();
         runVerification();
 
         return view;
@@ -104,9 +109,19 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        updateNickname();
         if (!isDownloading) {
             runVerification();
         }
+    }
+
+    // Nickname diambil dari SharedPreferences yang sama dengan yang dipakai PlayFragment
+    private void updateNickname() {
+        if (getContext() == null || tvNickname == null) return;
+        String nick = requireContext()
+                .getSharedPreferences("com.sampmobile.xyvern", Context.MODE_PRIVATE)
+                .getString("nickname", "");
+        tvNickname.setText(nick == null || nick.trim().isEmpty() ? "- Nickname -" : nick.trim());
     }
 
     private void runVerification() {
