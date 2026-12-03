@@ -21,7 +21,7 @@
     <application
         android:extractNativeLibs="true"
         android:requestLegacyExternalStorage="true"
-        android:banner="@mipmap/ic_launcher"
+        android:banner="@mipmap-anydpi-v26/ic_launcher"
         android:hardwareAccelerated="true"
         android:icon="@drawable-nodpi/ryze_logo"
         android:isGame="true"
