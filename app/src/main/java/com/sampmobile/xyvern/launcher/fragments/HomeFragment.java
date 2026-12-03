@@ -13,32 +13,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.downloader.Error;
-import com.downloader.OnDownloadListener;
-import com.downloader.OnProgressListener;
 import com.downloader.PRDownloader;
 import com.downloader.PRDownloaderConfig;
-import com.downloader.Progress;
 import com.joom.paranoid.Obfuscate;
 import com.sampmobile.xyvern.R;
 import com.sampmobile.xyvern.game.GameDataDownloadService;
 import com.sampmobile.xyvern.launcher.MainActivity;
-import com.sampmobile.xyvern.launcher.data.FilesData;
 import com.sampmobile.xyvern.launcher.util.GameDataVerifier;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -60,6 +45,7 @@ public class HomeFragment extends Fragment {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean isDownloading = false;
+    private volatile GameDataDownloadService.Listener listener;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -96,6 +82,20 @@ public class HomeFragment extends Fragment {
 
         btnVerifyData.setOnClickListener(v -> runVerification());
 
+        // Quick Menu
+        View.OnClickListener toPlay = v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).changeTab(1);
+            }
+        };
+        view.findViewById(R.id.qm_servers).setOnClickListener(toPlay);
+        view.findViewById(R.id.qm_favorites).setOnClickListener(toPlay);
+        view.findViewById(R.id.qm_settings).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).changeTab(2);
+            }
+        });
+
         runVerification();
 
         return view;
@@ -117,6 +117,7 @@ public class HomeFragment extends Fragment {
         executor.execute(() -> {
             GameDataVerifier.VerificationResult result = GameDataVerifier.verifyGameData(requireContext());
             mainHandler.post(() -> {
+                if (!isAdded()) return;
                 btnVerifyData.setEnabled(true);
                 if (result.isValid) {
                     dotStatus.setBackgroundResource(R.drawable.bg_dot_green);
@@ -125,7 +126,7 @@ public class HomeFragment extends Fragment {
                     btnVerifyData.setVisibility(View.GONE);
                     btnDownloadData.setVisibility(View.VISIBLE);
                     btnDownloadData.setEnabled(true);
-                    btnDownloadData.setText("PLAY");
+                    btnDownloadData.setText("Data Available");
                     btnDownloadData.setOnClickListener(v -> {
                         if (getActivity() instanceof MainActivity) {
                             ((MainActivity) getActivity()).changeTab(1);
@@ -134,12 +135,12 @@ public class HomeFragment extends Fragment {
                 } else {
                     dotStatus.setBackgroundResource(R.drawable.bg_dot_red);
                     tvDataTitle.setText("Game Data Incomplete");
-                    tvDataDesc.setText("Verification failed (" + result.missingFiles.size() + " files missing).\nDownload the official asset package or copy files manually.");
+                    tvDataDesc.setText("Verification failed (" + result.missingFiles.size() + " files missing).\nTap INSTALL SAMP to download the official asset package or copy files manually.");
                     btnVerifyData.setVisibility(View.VISIBLE);
                     btnVerifyData.setText("Verify");
                     btnDownloadData.setVisibility(View.VISIBLE);
                     btnDownloadData.setEnabled(true);
-                    btnDownloadData.setText("Download Assets");
+                    btnDownloadData.setText("INSTALL SAMP");
                     btnDownloadData.setOnClickListener(v -> {
                         if (isDownloading) {
                             Toast.makeText(getContext(), "Download in progress...", Toast.LENGTH_SHORT).show();
@@ -164,8 +165,8 @@ public class HomeFragment extends Fragment {
         tvDataDesc.setText("Connecting to asset server...");
         btnDownloadData.setEnabled(false);
 
-        // Run in GameDataDownloadService so it survives the Activity and
-        // resumes via Range + .part with retry; we only observe progress here.
+        // Berjalan di GameDataDownloadService supaya tetap lanjut walau Activity ditutup.
+        // Di sini hanya mengamati progress.
         GameDataDownloadService.Listener l = s -> {
             if (!isAdded() || getContext() == null) return;
             mainHandler.post(() -> {
@@ -187,7 +188,7 @@ public class HomeFragment extends Fragment {
                     pbDownload.setVisibility(View.GONE);
                     tvDownloadProgress.setVisibility(View.GONE);
                     btnDownloadData.setEnabled(true);
-                    tvDataDesc.setText("Download error: " + s.error + "\nTap Download Assets to resume.");
+                    tvDataDesc.setText("Download error: " + s.error + "\nTap INSTALL SAMP to resume.");
                     GameDataDownloadService.removeListener(this.listener);
                 } else if (s.phase == GameDataDownloadService.PHASE_DOWNLOAD) {
                     pbDownload.setProgress(s.percent);
@@ -202,68 +203,18 @@ public class HomeFragment extends Fragment {
                 GameDataDownloadService.ACTION_ASSETS, DATA_ZIP_URL, "assets", 666478908L, "");
     }
 
-    private volatile GameDataDownloadService.Listener listener;
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (listener != null) { GameDataDownloadService.removeListener(listener); listener = null; }
-        executor.shutdownNow();
+        if (listener != null) {
+            GameDataDownloadService.removeListener(listener);
+            listener = null;
+        }
     }
 
-    private void unzipFile(File zipFile, File targetDir) throws Exception {
-        java.util.zip.ZipFile zf = new java.util.zip.ZipFile(zipFile);
-        int totalEntries = zf.size();
-        int processed = 0;
-        byte[] buffer = new byte[65536];
-
-        java.util.Enumeration<? extends java.util.zip.ZipEntry> entries = zf.entries();
-        while (entries.hasMoreElements()) {
-            java.util.zip.ZipEntry ze = entries.nextElement();
-            processed++;
-
-            String entryName = ze.getName();
-            // Jika zip membungkus folder root 'files/' atau 'files\', strip prefix-nya
-            if (entryName.startsWith("files/") || entryName.startsWith("files\\")) {
-                entryName = entryName.substring(6);
-            }
-            if (entryName.isEmpty()) continue;
-
-            File file = new File(targetDir, entryName);
-            String canonicalDestPath = file.getCanonicalPath();
-            if (!canonicalDestPath.startsWith(targetDir.getCanonicalPath())) {
-                continue;
-            }
-
-            if (ze.isDirectory()) {
-                file.mkdirs();
-            } else {
-                File parent = file.getParentFile();
-                if (parent != null && !parent.exists()) {
-                    parent.mkdirs();
-                }
-                java.io.InputStream is = zf.getInputStream(ze);
-                java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
-                int count;
-                while ((count = is.read(buffer)) != -1) {
-                    fos.write(buffer, 0, count);
-                }
-                fos.flush();
-                fos.close();
-                is.close();
-            }
-
-            final int curProcessed = processed;
-            final int tot = totalEntries;
-            if (tot > 0 && curProcessed % 25 == 0) {
-                final int percent = (curProcessed * 100) / tot;
-                mainHandler.post(() -> {
-                    pbDownload.setIndeterminate(false);
-                    pbDownload.setProgress(percent);
-                    tvDownloadProgress.setText("Extracting " + percent + "% (" + curProcessed + "/" + tot + ")");
-                });
-            }
-        }
-        zf.close();
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        executor.shutdownNow();
     }
 }
