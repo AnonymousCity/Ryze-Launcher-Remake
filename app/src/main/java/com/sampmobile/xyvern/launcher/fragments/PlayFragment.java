@@ -58,6 +58,7 @@ public class PlayFragment extends Fragment {
     private final ArrayList<SAMPServerInfo> hostedServers = new ArrayList<>();
     private final ArrayList<SAMPServerInfo> currentServers = new ArrayList<>();
     private TextView tabFavorites, tabHosted;
+    private TextView tvEmpty;
     private boolean showingFavorites = true;
 
     private Handler pingHandler;
@@ -76,6 +77,7 @@ public class PlayFragment extends Fragment {
         rvServers = view.findViewById(R.id.rv_servers);
         rvServers.setLayoutManager(new LinearLayoutManager(getContext()));
         rvServers.setHasFixedSize(true);
+        tvEmpty = view.findViewById(R.id.tv_empty);
 
         tabFavorites = view.findViewById(R.id.tab_favorites);
         tabHosted = view.findViewById(R.id.tab_hosted);
@@ -86,7 +88,9 @@ public class PlayFragment extends Fragment {
         Button btnAdd = view.findViewById(R.id.btn_add_server);
         btnAdd.setOnClickListener(v -> showAddServerDialog());
 
-        loadData();
+        updateList();
+
+        if (tvEmpty != null) tvEmpty.setVisibility(currentServers.isEmpty() ? View.VISIBLE : View.GONE);
 
         return view;
     }
