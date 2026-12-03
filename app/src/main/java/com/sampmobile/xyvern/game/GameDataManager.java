@@ -121,6 +121,11 @@ public final class GameDataManager {
                 MAIN.post(() -> showDownloadOffer(activity, fi, callback));
             } catch (Exception e) {
                 android.util.Log.e("GameDataManager", "Config check failed", e);
+                // Offline / server config gagal, tapi data game sudah lengkap: tetap boleh main.
+                if (com.sampmobile.xyvern.launcher.util.GameDataVerifier.verifyGameData(activity).isValid) {
+                    MAIN.post(() -> { dismissLoading(); if (!activity.isFinishing()) callback.onReady(); });
+                    return;
+                }
                 MAIN.post(() -> showNetworkError(activity, e.getMessage(), callback));
             }
         });
@@ -154,6 +159,9 @@ public final class GameDataManager {
      */
     private static boolean hasPastedData(Activity a, DataInfo info) {
         try {
+            // Data yang lolos verifikasi launcher (5 file inti) dianggap sudah ada,
+            // walau sentinel dari app.json tidak ditemukan.
+            if (com.sampmobile.xyvern.launcher.util.GameDataVerifier.verifyGameData(a).isValid) return true;
             File root = a.getExternalFilesDir(null);
             if (root == null) return false;
             if (info.sentinel == null || info.sentinel.isEmpty()) return false;
@@ -373,225 +381,4 @@ public final class GameDataManager {
                 if (e.isDirectory()) {
                     target.mkdirs();
                 } else {
-                    File parent = target.getParentFile();
-                    if (parent != null && !parent.exists()) parent.mkdirs();
-                    try (InputStream in = new BufferedInputStream(zip.getInputStream(e));
-                         OutputStream os = new BufferedOutputStream(new FileOutputStream(target))) {
-                        int n;
-                        while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
-                    }
-                }
-            }
-        }
-
-        if (sentinel != null && !sentinel.isEmpty()
-                && !new File(c.getExternalFilesDir(null), sentinel).exists())
-            throw new Exception("Data tidak lengkap setelah ekstrak (sentinel hilang).");
-
-        DataInfo done = new DataInfo();
-        done.version = version;
-        markInstalled(c, done);
-    }
-
-    /** Plain GET used by the service to resolve MediaFire pages. */
-    public static String httpGet(String address) throws Exception {
-        return getText(address);
-    }
-
-    private static void downloadWithProgress(String url, File out, long expectedSize, ProgressUi ui) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(20000); c.setReadTimeout(60000);
-        c.setRequestProperty("User-Agent", "M-SAMP-Launcher");
-        c.setInstanceFollowRedirects(true);
-        int code = c.getResponseCode();
-        if (code / 100 != 2) throw new Exception("Server menolak download (HTTP " + code + ").");
-        long total = c.getContentLengthLong();
-        if (total <= 0) total = expectedSize;
-
-        final long totalF = total;
-        postPhase(ui, "Mengunduh game data...", totalF > 0 ? "0 / " + fmtBytes(totalF) : "");
-        long lastUi = 0, lastBytes = 0, startNs = System.nanoTime();
-        byte[] buf = new byte[128 * 1024];
-        try (InputStream in = new BufferedInputStream(c.getInputStream());
-             OutputStream fos = new BufferedOutputStream(new FileOutputStream(out))) {
-            long done = 0; int n;
-            while ((n = in.read(buf)) != -1) {
-                fos.write(buf, 0, n);
-                done += n;
-                long now = System.currentTimeMillis();
-                if (now - lastUi > 300) {
-                    lastUi = now;
-                    long elapsed = Math.max(1, (System.nanoTime() - startNs) / 1_000_000_000L);
-                    long speed = done / elapsed;
-                    final long d = done;
-                    final int permille = totalF > 0 ? (int) Math.min(1000, (d * 1000) / totalF) : 0;
-                    MAIN.post(() -> {
-                        if (!ui.dialog.isShowing()) return;
-                        ui.bar.setProgress(permille);
-                        ui.detail.setText(fmtBytes(d) + (totalF > 0 ? " / " + fmtBytes(totalF) : "") + "  •  " + (permille / 10) + "%");
-                        ui.speed.setText(fmtBytes(speed) + "/dtk");
-                    });
-                    lastBytes = done;
-                }
-            }
-        } finally {
-            c.disconnect();
-        }
-        MAIN.post(() -> { if (ui.dialog.isShowing()) { ui.bar.setProgress(1000); ui.detail.setText("Download selesai"); ui.speed.setText(""); } });
-    }
-
-    private static void extractWithProgress(Activity a, File zipFile, ProgressUi ui) throws Exception {
-        File root = a.getExternalFilesDir(null);
-        if (root == null) throw new Exception("Penyimpanan tidak tersedia.");
-        final String rootCanon = root.getCanonicalPath() + File.separator;
-        try (ZipFile zip = new ZipFile(zipFile)) {
-            int totalEntries = zip.size();
-            if (totalEntries <= 0) throw new Exception("File zip kosong / rusak.");
-            // Detect a single wrapping top-level folder (e.g. "files/...") and strip it
-            // so the layout matches the old per-file manifests (game root).
-            java.util.ArrayList<String> names = new java.util.ArrayList<>(totalEntries);
-            Enumeration<? extends ZipEntry> scan = zip.entries();
-            while (scan.hasMoreElements()) names.add(scan.nextElement().getName());
-            final String stripPrefix = detectStripPrefix(names);
-            if (!stripPrefix.isEmpty())
-                android.util.Log.i("GameDataManager", "stripping zip prefix: " + stripPrefix);
-
-            postPhase(ui, "Mengekstrak data...", "0 / " + totalEntries + " file");
-            Enumeration<? extends ZipEntry> en = zip.entries();
-            int done = 0; long lastUi = 0;
-            byte[] buf = new byte[128 * 1024];
-            while (en.hasMoreElements()) {
-                ZipEntry e = en.nextElement();
-                String name = e.getName();
-                if (!stripPrefix.isEmpty()) {
-                    if (!name.startsWith(stripPrefix)) continue; // outside the data root
-                    name = name.substring(stripPrefix.length());
-                }
-                if (name.isEmpty()) { done++; continue; }
-                File target = new File(root, name);
-                // zip-slip protection
-                String canon = target.getCanonicalPath();
-                if (!canon.startsWith(rootCanon) && !canon.equals(root.getCanonicalPath()))
-                    throw new Exception("Entri zip tidak valid: " + name);
-                if (e.isDirectory()) {
-                    target.mkdirs();
-                } else {
-                    File parent = target.getParentFile();
-                    if (parent != null && !parent.exists()) parent.mkdirs();
-                    try (InputStream in = new BufferedInputStream(zip.getInputStream(e));
-                         OutputStream os = new BufferedOutputStream(new FileOutputStream(target))) {
-                        int n;
-                        while ((n = in.read(buf)) != -1) os.write(buf, 0, n);
-                    }
-                }
-                done++;
-                long now = System.currentTimeMillis();
-                if (now - lastUi > 300 || done == totalEntries) {
-                    lastUi = now;
-                    final int d = done; final String nm = name;
-                    final int permille = (int) Math.min(1000, (d * 1000L) / totalEntries);
-                    MAIN.post(() -> {
-                        if (!ui.dialog.isShowing()) return;
-                        ui.bar.setProgress(permille);
-                        ui.detail.setText(d + " / " + totalEntries + " file  •  " + (permille / 10) + "%");
-                        String shortName = nm.length() > 42 ? "..." + nm.substring(nm.length() - 39) : nm;
-                        ui.speed.setText(shortName);
-                    });
-                }
-            }
-        }
-        MAIN.post(() -> { if (ui.dialog.isShowing()) { ui.bar.setProgress(1000); ui.detail.setText("Ekstrak selesai"); ui.speed.setText(""); } });
-    }
-
-    /** Returns e.g. "files/" when every entry lives under one top-level folder, else "". */
-    private static String detectStripPrefix(java.util.List<String> names) {
-        String firstSeg = null;
-        for (String n : names) {
-            int slash = n.indexOf('/');
-            if (slash <= 0) return ""; // a file at zip root -> no wrapping folder
-            String seg = n.substring(0, slash + 1);
-            if (firstSeg == null) firstSeg = seg;
-            else if (!firstSeg.equals(seg)) return "";
-        }
-        return firstSeg == null ? "" : firstSeg;
-    }
-
-    private static void postPhase(ProgressUi ui, String phase, String detail) {
-        MAIN.post(() -> {
-            if (!ui.dialog.isShowing()) return;
-            ui.phase.setText(phase);
-            ui.detail.setText(detail);
-            ui.speed.setText("");
-        });
-    }
-
-    // ---------------------------------------------------------- helpers ----
-    private static String fmtBytes(long n) {
-        if (n < 1024) return n + " B";
-        String[] u = {"B", "KB", "MB", "GB"};
-        int i = 0; double v = n;
-        while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
-        return String.format(Locale.US, i == 0 ? "%.0f %s" : "%.2f %s", v, u[i]);
-    }
-
-    private static JSONObject getJson(String address) throws Exception {
-        return new JSONObject(getText(address));
-    }
-
-    private static String getText(String address) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(15000); c.setReadTimeout(30000);
-        // JANGAN pakai User-Agent browser di sini: MediaFire hanya menyisipkan
-        // link download langsung di HTML yang disajikan ke UA non-browser.
-        // Dengan UA browser, halaman yang dikembalikan adalah shell JS tanpa
-        // link itu, dan resolveDownloadUrl gagal ("Tidak bisa menemukan link
-        // download langsung dari MediaFire") — terbukti 2026-11-16: UA lama
-        // menemukan 1 link, UA browser 0.
-        c.setRequestProperty("User-Agent", "M-SAMP-Launcher");
-        c.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
-        c.setInstanceFollowRedirects(true);
-        try (InputStream in = new BufferedInputStream(c.getInputStream());
-             BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"))) {
-            StringBuilder b = new StringBuilder();
-            char[] buf = new char[8192]; int n;
-            while ((n = r.read(buf)) != -1) b.append(buf, 0, n);
-            return b.toString();
-        } finally {
-            c.disconnect();
-        }
-    }
-
-    private static LinearLayout panel(Activity a) { LinearLayout l=new LinearLayout(a); l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER_HORIZONTAL); l.setBackground(shape(CARD,22)); return l; }
-    private static TextView text(Activity a,String s,int size,boolean bold) { TextView t=new TextView(a); t.setText(s); t.setTextColor(WHITE); t.setTextSize(size); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD); return t; }
-    private static Button button(Activity a,String s) { Button b=new Button(a); b.setText(s); b.setTextColor(Color.rgb(20,24,31)); b.setTextSize(15); b.setAllCaps(false); b.setTypeface(Typeface.DEFAULT,Typeface.BOLD); b.setBackground(shape(ACCENT,14)); b.setPadding(dp(a,12),dp(a,10),dp(a,12),dp(a,10)); b.setMinHeight(dp(a,52)); return b; }
-    /** Ikon SVG (VectorDrawable) yang di-tint warna aksen emas. */
-    private static ImageView iconView(Activity a,int resId,int sizeDp) {
-        ImageView iv=new ImageView(a); iv.setImageResource(resId); iv.setColorFilter(ACCENT);
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(a,sizeDp),dp(a,sizeDp));
-        lp.gravity=Gravity.CENTER_HORIZONTAL; iv.setLayoutParams(lp); return iv;
-    }
-    /** Sembunyikan/tampilkan navigation bar (sticky immersive) selama layar download tampil. */
-    private static void setImmersive(Activity a, boolean on) {
-        if (a == null || a.isFinishing()) return;
-        MAIN.post(() -> {
-            try {
-                android.view.Window w = a.getWindow();
-                if (android.os.Build.VERSION.SDK_INT >= 30) {
-                    android.view.WindowInsetsController c = w.getInsetsController();
-                    if (c != null) {
-                        if (on) { c.hide(android.view.WindowInsets.Type.navigationBars()); c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); }
-                        else { c.show(android.view.WindowInsets.Type.navigationBars()); }
-                    }
-                } else {
-                    android.view.View d = w.getDecorView();
-                    if (on) d.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-                    else d.setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
-                }
-            } catch (Exception ignored) {}
-        });
-    }
-    private static GradientDrawable shape(int color,int radius) { GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d; }
-    private static void addGap(Activity a,LinearLayout l,int h) { View v=new View(a); l.addView(v,new LinearLayout.LayoutParams(1,dp(a,h))); }
-    private static int dp(Activity a,int n) { return (int)(n*a.getResources().getDisplayMetrics().density+0.5f); }
-    private static void styleWindow(Activity a,AlertDialog d) { if(d.getWindow()!=null){ d.getWindow().setBackgroundDrawableResource(android.R.color.transparent); d.getWindow().setLayout(Math.min(a.getResources().getDisplayMetrics().widthPixels-dp(a,40),dp(a,440)),-2); } }
-}
+ 
