@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout 
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090D16"
+    android:background="@color/bg_dark"
     android:padding="16dp">
 
     <TextView
         android:id="@+id/textView9"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
         android:fontFamily="@font/montserrat_bold"
         android:text="Settings"
         android:textColor="@color/white"
         android:textSize="28sp"
-        android:layout_marginTop="24dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -25,7 +25,7 @@
         android:layout_width="120dp"
         android:layout_height="3dp"
         android:layout_marginTop="8dp"
-        android:background="#0284C7"
+        android:background="#A855F7"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/textView9" />
@@ -36,16 +36,15 @@
         android:layout_height="52dp"
         android:layout_marginHorizontal="24dp"
         android:layout_marginTop="32dp"
-        android:background="@drawable/bg_nav_active"
-        android:backgroundTint="#1AFFFFFF"
+        android:background="@drawable/bg_card"
+        android:fontFamily="@font/montserrat_bold"
+        android:gravity="center"
         android:hint="NickName"
+        android:inputType="textPersonName"
         android:lines="1"
         android:paddingHorizontal="16dp"
-        android:inputType="textPersonName"
-        android:fontFamily="@font/montserrat_bold"
         android:textColor="@color/white"
-        android:textColorHint="#8A8F98"
-        android:gravity="center"
+        android:textColorHint="#7C6FA8"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/view3" />
@@ -67,15 +66,13 @@
             android:paddingHorizontal="16dp"
             android:paddingBottom="40dp">
 
-            <!-- Item Container Template -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -93,18 +90,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#FF0037"
-                    app:trackTint="#33FF0037" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView7"
                     android:layout_width="wrap_content"
@@ -123,18 +119,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#0284C7"
-                    app:trackTint="#330284C7" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/aml_label"
                     android:layout_width="wrap_content"
@@ -153,18 +148,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#0284C7"
-                    app:trackTint="#330284C7" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView28"
                     android:layout_width="wrap_content"
@@ -183,18 +177,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#0284C7"
-                    app:trackTint="#330284C7" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView29"
                     android:layout_width="wrap_content"
@@ -213,18 +206,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#0284C7"
-                    app:trackTint="#330284C7" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView46"
                     android:layout_width="wrap_content"
@@ -243,18 +235,17 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:thumbTint="#0284C7"
-                    app:trackTint="#330284C7" />
+                    app:thumbTint="#A855F7"
+                    app:trackTint="#33A855F7" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView8"
                     android:layout_width="wrap_content"
@@ -280,6 +271,7 @@
                         android:max="3"
                         android:progress="1"
                         android:progressDrawable="@drawable/seekbar_drawable"
+                        android:progressTint="#A855F7"
                         android:splitTrack="false"
                         android:thumb="@drawable/seekbar_thumb"
                         android:thumbTint="@android:color/transparent" />
@@ -288,9 +280,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
+                        android:fontFamily="@font/montserrat_bold"
                         android:text="1"
                         android:textColor="@color/white"
-                        android:fontFamily="@font/montserrat_bold"
                         android:textSize="12sp" />
                 </FrameLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -298,11 +290,10 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:id="@+id/textView35"
                     android:layout_width="wrap_content"
@@ -328,6 +319,7 @@
                         android:max="3"
                         android:progress="1"
                         android:progressDrawable="@drawable/seekbar_drawable"
+                        android:progressTint="#A855F7"
                         android:splitTrack="false"
                         android:thumb="@drawable/seekbar_thumb"
                         android:thumbTint="@android:color/transparent" />
@@ -336,9 +328,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
+                        android:fontFamily="@font/montserrat_bold"
                         android:text="30"
                         android:textColor="@color/white"
-                        android:fontFamily="@font/montserrat_bold"
                         android:textSize="12sp" />
                 </FrameLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -346,26 +338,25 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingVertical="14dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_nav_active"
-                android:backgroundTint="#0DFFFFFF"
-                android:paddingHorizontal="16dp">
+                android:background="@drawable/bg_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/montserrat_bold"
                     android:text="Version"
                     android:textColor="@color/white"
                     android:textSize="14sp"
-                    android:fontFamily="@font/montserrat_bold"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"/>
+                    app:layout_constraintTop_toTopOf="parent" />
                 <Spinner
                     android:id="@+id/spinner"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="140dp"
                     android:layout_height="40dp"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -375,12 +366,12 @@
                 android:id="@+id/textView14"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
                 android:layout_gravity="center_horizontal"
-                android:text="M-SAMP Edition"
-                android:textColor="#8A8F98"
-                android:textSize="14sp"
-                android:fontFamily="@font/montserrat_regular" />
+                android:layout_marginTop="32dp"
+                android:fontFamily="@font/montserrat_regular"
+                android:text="Ryze Launcher"
+                android:textColor="#7C6FA8"
+                android:textSize="14sp" />
 
         </LinearLayout>
     </ScrollView>
