@@ -18,15 +18,14 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:background="@drawable/bg_card"
-                android:gravity="center"
-                android:text="RL"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <ImageView
+             android:layout_width="56dp"
+             android:layout_height="56dp"
+             android:background="@drawable/bg_card"
+             android:clipToOutline="true"
+             android:contentDescription="Ryze Launcher"
+             android:scaleType="centerCrop"
+             android:src="@drawable/ryze_icon_bg" />
 
             <LinearLayout
                 android:layout_width="0dp"
