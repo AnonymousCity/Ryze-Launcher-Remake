@@ -100,6 +100,14 @@ public class SettingsFragment extends Fragment {
             if (nn == null) nn = "YourName";
             mNickName.setText(nn);
 
+            // Sinkronkan ke SharedPreferences supaya Home dan dialog server
+            // ikut memakai nickname ini (hanya jika belum pernah tersimpan).
+            android.content.SharedPreferences np = requireContext()
+                    .getSharedPreferences("com.sampmobile.xyvern", android.content.Context.MODE_PRIVATE);
+            if (np.getString("nickname", "").isEmpty() && !"YourName".equals(nn)) {
+                np.edit().putString("nickname", nn).apply();
+            }
+
             mWini.store();
         } catch (IOException e) {
             e.printStackTrace();
