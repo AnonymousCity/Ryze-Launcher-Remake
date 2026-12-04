@@ -34,7 +34,7 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
 
-      # Hanya jalan kalau build gagal: ambil baris error saja y
+      # Hanya jalan kalau build gagal: ambil baris error saja ya
       - name: Ringkasan error
         if: failure()
         run: |
