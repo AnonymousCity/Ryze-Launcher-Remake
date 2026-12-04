@@ -2,7 +2,7 @@
 
 Arsitektur repositori terbagi menjadi 2 komponen utama:
 
---- 
+---  
 
 ## 1. `client-side/` (Android Launcher & Game Engine)
 Launcher Android native untuk SA-MP & open.mp:
