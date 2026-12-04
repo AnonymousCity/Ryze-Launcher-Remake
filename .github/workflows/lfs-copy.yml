@@ -1,0 +1,18 @@
+name: Copy LFS
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0
+      - run: |
+          git lfs install
+          git remote add src https://github.com/AnonymousCity/SA-MP-Mobile-Launcher
+          git fetch src
+          git lfs fetch src --all
+          git lfs push origin --all
